@@ -1,0 +1,47 @@
+{
+ "period_label": "Demo measurement period (T4 OR trap + registered)",
+ "states": [
+  {
+   "state_id": "StateC",
+   "state": "State C (demo)",
+   "sales": 82000,
+   "transactions": 214,
+   "sales_threshold": 100000,
+   "transaction_threshold": 200,
+   "operator": "OR",
+   "comparator": ">=",
+   "already_registered": false,
+   "avg_monthly_sales": null,
+   "data_complete": true,
+   "config_note": "DEMO config - not real state law."
+  },
+  {
+   "state_id": "StateH",
+   "state": "State H (demo)",
+   "sales": 150000,
+   "transactions": 300,
+   "sales_threshold": 100000,
+   "transaction_threshold": 200,
+   "operator": "OR",
+   "comparator": ">=",
+   "already_registered": true,
+   "avg_monthly_sales": null,
+   "data_complete": true,
+   "config_note": "DEMO config - not real state law."
+  },
+  {
+   "state_id": "CA",
+   "state": "California",
+   "sales": 100000,
+   "transactions": null,
+   "sales_threshold": 500000,
+   "transaction_threshold": null,
+   "operator": "SALES_ONLY",
+   "comparator": ">",
+   "already_registered": false,
+   "avg_monthly_sales": null,
+   "data_complete": true,
+   "config_note": "California CDTFA rule verified 2026-12-15: sales for delivery in California exceed $500,000 in the preceding or current calendar year."
+  }
+ ]
+}

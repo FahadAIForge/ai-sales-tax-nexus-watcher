@@ -1,0 +1,47 @@
+{
+ "period_label": "Demo measurement period (T2 all safe)",
+ "states": [
+  {
+   "state_id": "CA",
+   "state": "California",
+   "sales": 200000,
+   "transactions": null,
+   "sales_threshold": 500000,
+   "transaction_threshold": null,
+   "operator": "SALES_ONLY",
+   "comparator": ">",
+   "already_registered": false,
+   "avg_monthly_sales": null,
+   "data_complete": true,
+   "config_note": "California CDTFA rule verified 2026-12-15: sales for delivery in California exceed $500,000 in the preceding or current calendar year."
+  },
+  {
+   "state_id": "NY",
+   "state": "New York",
+   "sales": 300000,
+   "transactions": 40,
+   "sales_threshold": 500000,
+   "transaction_threshold": 100,
+   "operator": "AND",
+   "comparator": ">",
+   "already_registered": false,
+   "avg_monthly_sales": null,
+   "data_complete": true,
+   "config_note": "New York Tax Department rule verified 2026-12-15: gross receipts delivered into NY exceeded $500,000 AND more than 100 sales in the immediately preceding four sales tax quarters."
+  },
+  {
+   "state_id": "StateD",
+   "state": "State D (demo)",
+   "sales": 100000,
+   "transactions": null,
+   "sales_threshold": 500000,
+   "transaction_threshold": null,
+   "operator": "SALES_ONLY",
+   "comparator": ">=",
+   "already_registered": false,
+   "avg_monthly_sales": 25000,
+   "data_complete": true,
+   "config_note": "DEMO config - not real state law."
+  }
+ ]
+}
