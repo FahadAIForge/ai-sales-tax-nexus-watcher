@@ -1,0 +1,28 @@
+She crossed California's $500,000 line by $12,400. Nobody told her — the spreadsheet only got opened at year-end.
+
+If you sell online into other states, every state has its own sales-tax economic-nexus threshold — and they are not all the same rule. California's CDTFA rule is about sales for delivery in California exceeding $500,000 in the preceding or current calendar year. New York's rule needs both legs: gross receipts delivered into New York over $500,000 AND more than 100 sales in the preceding four sales tax quarters. Cross one leg in New York and you still have not crossed the line. That AND-versus-OR difference is exactly what a year-end spreadsheet misses.
+
+So I built the AI Sales Tax Nexus Watcher in n8n.
+
+Every month it takes your per-state sales, transaction counts, and each state's own threshold config — sales threshold, transaction threshold, OR / AND / sales-only, and whether the comparator is > or >= — and deterministic code, never AI arithmetic, checks every state:
+
+• CROSSED — the state's threshold logic is met, with the overage
+• APPROACHING — a relevant leg is at 80% or more without crossing, with the headroom and months to the line
+• SAFE — below 80% on every relevant leg
+• ALREADY REGISTERED — excluded from alerts, listed separately
+• UNKNOWN — sales or a needed transaction count missing, refused to judge and sent to a review list — never guessed
+
+In today's live test batch it found:
+• California at $512,400 — CROSSED, $12,400 over the $500,000 line
+• New York at $540,000 but only 87 sales — NOT crossed, because New York is an AND rule. APPROACHING, 14 more sales to cross
+• A demo state at $82,000 but 214 transactions — CROSSED on the transaction leg alone, because that demo config is an OR rule
+• A demo state at $425,000, 85% of its line — APPROACHING, $75,000 headroom, about 3 months away at its monthly average
+• One state with the sales figure missing — UNKNOWN, excluded, sent to review
+
+The demo states are labelled demo configs, not real state law — thresholds vary by state and by what sales count, so the workflow takes each state's rule as config instead of pretending there is one universal number.
+
+The AI's only job is writing the accountant brief and checklist draft for the crossed and approaching states. It never decides nexus, never changes a number, and never gives tax advice — every brief ends with "confirm with your accountant". Nothing is registered, filed or paid automatically. This is a watcher, not tax advice.
+
+Live tests: 5/5 passed on the real webhook, including the AND trap, the OR trap, an already-registered state it correctly left out of the alerts, and the exact-boundary case where $500,000 is crossed under a >= rule but not under California's > rule.
+
+If you ship into other states and nobody is watching the thresholds until year-end, DM me "NEXUS" and I'll show you how this runs on your own per-state sales.

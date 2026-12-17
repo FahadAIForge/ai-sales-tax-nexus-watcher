@@ -1,0 +1,585 @@
+{
+ "id": "SalesTaxNexus16",
+ "active": true,
+ "connections": {
+  "Monthly Schedule (1st 09:00)": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Validate Batch",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Nexus Check Webhook": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Validate Batch",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Validate Batch": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Normalise States",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Normalise States": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Check Nexus Thresholds",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Check Nexus Thresholds": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Route by Status",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Flagged States": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "AI Accountant Brief",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "AI Accountant Brief": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Parse Accountant Brief",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Parse Accountant Brief": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Merge Results",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Merge Results": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Rank & Summarise",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Rank & Summarise": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Build Nexus Report",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Build Nexus Report": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Respond — Nexus Report",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Respond — Nexus Report": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Log Run Summary",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Route by Status": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Flagged States",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 1,
+      "node": "Flagged States",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 1,
+      "node": "Merge Results",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 2,
+      "node": "Merge Results",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 3,
+      "node": "Merge Results",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 2,
+      "node": "Merge Results",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Groq Chat Model": {
+   "ai_languageModel": [
+    [
+     {
+      "index": 0,
+      "node": "AI Accountant Brief",
+      "type": "ai_languageModel"
+     }
+    ]
+   ]
+  }
+ },
+ "name": "AI Sales Tax Nexus Watcher",
+ "nodes": [
+  {
+   "id": "b3e33f8b-ef97-451f-aff1-d15b4673b694",
+   "name": "README Note",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "color": 4,
+    "content": "## AI Sales Tax Nexus Watcher (demo batch - CA + NY verified rules, State C/D/E demo configs)\nShe crossed California's $500,000 line by $12,400. Nobody told her - the spreadsheet only got opened at year-end. Monthly (Schedule Trigger 1st 09:00) or on a manual batch (Webhook POST /nexus-check: {period_label, states:[{state_id, state, sales, transactions, sales_threshold, transaction_threshold, operator OR/AND/SALES_ONLY, comparator > or >=, already_registered, avg_monthly_sales, data_complete, config_note}]}), deterministic Code checks every state against ITS OWN rule config - thresholds vary by state, there is no universal threshold: CROSSED (OR = either leg, AND = both legs, sales-only = sales leg), APPROACHING (relevant leg >=80% without crossing; AND: one leg met or both >=80%), SAFE, ALREADY_REGISTERED (excluded, listed separately), UNKNOWN (missing data, never guessed, review list). Headroom/overage, transaction gap, months-to-line. AI (Groq) writes the accountant brief + checklist draft ONLY for CROSSED/APPROACHING - never decides nexus, never changes a number, never gives tax advice, brief ends confirm-with-accountant. Ranked report CROSSED > APPROACHING > UNKNOWN > SAFE. Nothing registered/filed/paid automatically. Not tax advice. Schedule runs use the demo batch until a real per-state sales export is connected.",
+    "height": 400,
+    "width": 680
+   }
+  },
+  {
+   "id": "104281d1-5400-4fab-9b55-a562373441e0",
+   "name": "Monthly Schedule (1st 09:00)",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    460
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "cronExpression",
+       "expression": "0 9 1 * *"
+      }
+     ]
+    }
+   },
+   "notes": "Monthly sales-tax nexus watch, 1st of the month 09:00. Runs the demo batch until a real per-state sales export is connected."
+  },
+  {
+   "id": "2d89d8e1-667f-45cb-b67d-9fa71557ac3e",
+   "name": "Nexus Check Webhook",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    680
+   ],
+   "parameters": {
+    "httpMethod": "POST",
+    "options": {},
+    "path": "nexus-check",
+    "responseMode": "responseNode"
+   },
+   "notes": "POST a states batch here (JSON): {period_label: '2026 measurement period', states: [{state_id: 'CA', state: 'California', sales: 512400, transactions: null, sales_threshold: 500000, transaction_threshold: null, operator: 'SALES_ONLY', comparator: '>', already_registered: false, avg_monthly_sales: null, data_complete: true, config_note: '...'}, ...]}. Each state rule arrives as config - thresholds vary by state. sales null = missing (UNKNOWN, never guessed).",
+   "webhookId": "d4b2e8f1-6c3a-4f9d-9a2b-7e5c1d0f8a64"
+  },
+  {
+   "id": "dacd31fe-ec00-45dd-8797-90798a3ee252",
+   "name": "Validate Batch",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    280,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const body = $json.body || $json;\n// Schedule Trigger runs carry no batch: fall back to the demo batch so the\n// monthly run is runnable as-is. In live use this is where the real\n// per-state sales export would be loaded instead. California and New York\n// configs below are the verified rules (primary sources checked\n// 2026-12-15); State C/D/E are DEMO configs, not real state law.\nconst DEMO_STATES = [\n  {state_id: 'CA', state: 'California', sales: 512400, transactions: null, sales_threshold: 500000, transaction_threshold: null, operator: 'SALES_ONLY', comparator: '>', already_registered: false, avg_monthly_sales: null, data_complete: true, config_note: 'California CDTFA rule verified 2026-12-15: sales for delivery in California exceed $500,000 in the preceding or current calendar year.'},\n  {state_id: 'NY', state: 'New York', sales: 540000, transactions: 87, sales_threshold: 500000, transaction_threshold: 100, operator: 'AND', comparator: '>', already_registered: false, avg_monthly_sales: null, data_complete: true, config_note: 'New York Tax Department rule verified 2026-12-15: gross receipts delivered into NY exceeded $500,000 AND more than 100 sales in the immediately preceding four sales tax quarters.'},\n  {state_id: 'StateC', state: 'State C (demo)', sales: 82000, transactions: 214, sales_threshold: 100000, transaction_threshold: 200, operator: 'OR', comparator: '>=', already_registered: false, avg_monthly_sales: null, data_complete: true, config_note: 'DEMO config - not real state law.'},\n  {state_id: 'StateD', state: 'State D (demo)', sales: 425000, transactions: null, sales_threshold: 500000, transaction_threshold: null, operator: 'SALES_ONLY', comparator: '>=', already_registered: false, avg_monthly_sales: 25000, data_complete: true, config_note: 'DEMO config - not real state law.'},\n  {state_id: 'StateE', state: 'State E (demo)', sales: null, transactions: null, sales_threshold: 100000, transaction_threshold: 200, operator: 'OR', comparator: '>=', already_registered: false, avg_monthly_sales: null, data_complete: false, config_note: 'DEMO config - not real state law.'}\n];\nconst period_label = (body.period_label || 'Demo measurement period').toString().trim();\nconst source = Array.isArray(body.states) ? 'webhook' : 'schedule-demo';\nconst states = Array.isArray(body.states) ? body.states : DEMO_STATES;\nif (!states.length) throw new Error('Invalid batch: states must be a non-empty array');\nstates.forEach(function(s, i) {\n  if (!s || !s.state) throw new Error('Invalid batch: state #' + (i + 1) + ' needs a state name');\n});\nreturn [{json: {period_label, source, states}}];\n"
+   }
+  },
+  {
+   "id": "6b37c274-47bd-4dc3-ae56-73aa9974b7c0",
+   "name": "Normalise States",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    520,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const d = $json;\nfunction num(v) { return (typeof v === 'number' && isFinite(v)) ? v : null; }\nconst states = d.states.map(function(s, i) {\n  let operator = s.operator ? s.operator.toString().trim().toUpperCase() : 'SALES_ONLY';\n  if (['OR', 'AND', 'SALES_ONLY'].indexOf(operator) === -1) operator = 'SALES_ONLY';\n  return {\n    state_id: s.state_id ? s.state_id.toString().trim() : 'S' + (i + 1),\n    state: s.state.toString().trim(),\n    sales: num(s.sales),\n    transactions: num(s.transactions),\n    sales_threshold: num(s.sales_threshold),\n    transaction_threshold: num(s.transaction_threshold),\n    operator: operator,\n    comparator: s.comparator === '>=' ? '>=' : '>',\n    already_registered: s.already_registered === true,\n    avg_monthly_sales: num(s.avg_monthly_sales),\n    data_complete: s.data_complete !== false,\n    config_note: s.config_note ? s.config_note.toString().trim() : null\n  };\n});\nreturn [{json: Object.assign({}, d, {states})}];\n"
+   }
+  },
+  {
+   "id": "e3dd67be-3377-4599-b18a-8c1a5738cf3b",
+   "name": "Check Nexus Thresholds",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    760,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const d = $json;\nfunction r2(n) { return Math.round(n * 100) / 100; }\nfunction r1(n) { return Math.round(n * 10) / 10; }\nfunction money(v) { return '$' + v.toLocaleString('en-US'); }\n// Deterministic nexus checks - AI never touches these numbers and never\n// decides nexus. Each state's rule arrives as config (thresholds vary by\n// state and by what sales count). Precedence: ALREADY_REGISTERED\n// (excluded from alerts, listed separately) > UNKNOWN (sales or a needed\n// transaction count missing, or data incomplete - refused to judge,\n// excluded, staff/accountant review list, never guessed) > CROSSED\n// (OR = either leg met, AND = both legs met, SALES_ONLY = sales leg met;\n// a leg is met when value > threshold, or >= threshold, per the config\n// comparator) > APPROACHING (not crossed, but a relevant leg is at >=80%\n// of its threshold; for AND: one leg met, or both legs >=80%) > SAFE.\n// One item per state.\nreturn d.states.map(function(s) {\n  const relevantTxn = (s.operator === 'OR' || s.operator === 'AND') && s.transaction_threshold !== null;\n  const salesPct = (s.sales !== null && s.sales_threshold) ? r2(s.sales / s.sales_threshold * 100) : null;\n  const txnPct = (s.transactions !== null && s.transaction_threshold) ? r2(s.transactions / s.transaction_threshold * 100) : null;\n  function legMet(v, t) { return s.comparator === '>' ? v > t : v >= t; }\n  const salesMet = (s.sales !== null && s.sales_threshold !== null) ? legMet(s.sales, s.sales_threshold) : null;\n  const txnMet = (relevantTxn && s.transactions !== null) ? legMet(s.transactions, s.transaction_threshold) : null;\n  const headroom = (s.sales !== null && s.sales_threshold !== null) ? r2(Math.max(s.sales_threshold - s.sales, 0)) : null;\n  const overage = (s.sales !== null && s.sales_threshold !== null) ? r2(Math.max(s.sales - s.sales_threshold, 0)) : null;\n  const txnNeeded = !relevantTxn ? null\n    : (s.transactions === null ? null\n    : (txnMet ? 0 : (s.comparator === '>' ? s.transaction_threshold - s.transactions + 1 : s.transaction_threshold - s.transactions)));\n  const months = (s.avg_monthly_sales && s.avg_monthly_sales > 0 && headroom !== null && headroom > 0 && salesMet === false)\n    ? r1(headroom / s.avg_monthly_sales) : null;\n  const base = Object.assign({}, s, {\n    sales_pct: salesPct, transactions_pct: txnPct,\n    sales_leg_met: salesMet, transaction_leg_met: txnMet,\n    headroom_to_sales_threshold: headroom,\n    overage_over_sales_threshold: overage,\n    transactions_needed: txnNeeded,\n    months_to_sales_threshold: months,\n    note: null, accountant_brief: null\n  });\n  if (s.already_registered) {\n    return {json: Object.assign({}, base, {\n      status: 'ALREADY_REGISTERED',\n      note: 'Already registered in this state - excluded from alerts and listed separately. No action drafted.'\n    })};\n  }\n  const missing = [];\n  if (s.sales === null) missing.push('sales figure');\n  if (s.sales_threshold === null) missing.push('sales threshold config');\n  if ((s.operator === 'OR' || s.operator === 'AND') && s.transaction_threshold === null) missing.push('transaction threshold config');\n  if (relevantTxn && s.transactions === null) missing.push('transaction count');\n  if (!s.data_complete) missing.push('data marked incomplete');\n  if (missing.length) {\n    return {json: Object.assign({}, base, {\n      status: 'UNKNOWN',\n      note: 'Missing/unusable ' + missing.join(', ') + ' - refused to judge, excluded from the alert counts. Staff/accountant review the source data.'\n    })};\n  }\n  const crossed = s.operator === 'AND' ? (salesMet && txnMet)\n    : s.operator === 'OR' ? (salesMet || txnMet)\n    : salesMet;\n  const meetWord = s.comparator === '>' ? 'exceed' : 'meet or exceed';\n  if (crossed) {\n    let note;\n    if (s.operator === 'OR' && txnMet && !salesMet) {\n      note = s.transactions + ' transactions ' + meetWord + ' the ' + s.transaction_threshold + ' transaction threshold (' + txnPct + '%) while sales ' + money(s.sales) + ' are still under ' + money(s.sales_threshold) + ' (' + salesPct + '%) - crossed on the transaction leg alone (OR rule: either leg).';\n    } else if (s.operator === 'AND') {\n      note = 'Both legs met (AND rule): sales ' + money(s.sales) + ' vs ' + money(s.sales_threshold) + ' (' + salesPct + '%) and ' + s.transactions + ' transactions vs ' + s.transaction_threshold + ' (' + txnPct + ').';\n    } else if (overage > 0) {\n      note = 'Sales ' + money(s.sales) + ' are ' + money(overage) + ' over the ' + money(s.sales_threshold) + ' threshold (' + salesPct + '%, comparator ' + s.comparator + ').';\n    } else {\n      note = 'Sales ' + money(s.sales) + ' meet the >= ' + money(s.sales_threshold) + ' threshold exactly (' + salesPct + '%).';\n    }\n    return {json: Object.assign({}, base, {status: 'CROSSED', note: note})};\n  }\n  const approaching = s.operator === 'AND'\n    ? ((salesMet || txnMet) || (salesPct >= 80 && txnPct >= 80))\n    : (salesPct >= 80 || (relevantTxn && txnPct >= 80));\n  if (approaching) {\n    let note;\n    if (s.operator === 'AND' && salesMet && !txnMet) {\n      note = 'Sales leg met (' + money(s.sales) + ' vs ' + money(s.sales_threshold) + ', ' + salesPct + '%) but ' + s.transactions + ' transactions do not ' + meetWord + ' ' + s.transaction_threshold + ' (' + txnPct + '%) - AND rule, NOT crossed. Needs ' + txnNeeded + ' more transactions to cross on both legs.';\n    } else if (s.operator === 'AND' && txnMet && !salesMet) {\n      note = 'Transaction leg met (' + s.transactions + ' vs ' + s.transaction_threshold + ', ' + txnPct + '%) but sales ' + money(s.sales) + ' do not ' + meetWord + ' ' + money(s.sales_threshold) + ' (' + salesPct + '%) - AND rule, NOT crossed. ' + money(headroom) + ' of sales headroom to the line.';\n    } else if (headroom === 0 && s.comparator === '>') {\n      note = 'Sales exactly at ' + money(s.sales_threshold) + ' (' + salesPct + '%) - the comparator is >, so NOT crossed yet; any further sale into this state crosses the line.';\n    } else {\n      note = 'At ' + salesPct + '% of the ' + money(s.sales_threshold) + ' sales threshold with ' + money(headroom) + ' headroom'\n        + (months !== null ? ' - about ' + months + ' months to the line at the ' + money(s.avg_monthly_sales) + '/month average.' : '.')\n        + (relevantTxn && !txnMet ? ' Transactions at ' + txnPct + '% (' + s.transactions + ' of ' + s.transaction_threshold + '), ' + txnNeeded + ' more needed on that leg.' : '');\n    }\n    return {json: Object.assign({}, base, {status: 'APPROACHING', note: note})};\n  }\n  return {json: Object.assign({}, base, {\n    status: 'SAFE',\n    note: (s.operator === 'AND'\n      ? 'AND rule: neither leg met and not both legs at 80% or more (sales ' + salesPct + '%, transactions ' + txnPct + '%) - no alert.'\n      : 'Below 80% on every relevant leg (sales ' + salesPct + '%' + (relevantTxn ? ', transactions ' + txnPct + '%' : '') + ') - no alert.')\n  })};\n});\n"
+   }
+  },
+  {
+   "id": "819a3d6c-5425-43a9-a198-bcd0282b5657",
+   "name": "Route by Status",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    1000,
+    560
+   ],
+   "parameters": {
+    "mode": "rules",
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "fb4168c7-b2c4-4f25-89ee-9e8d567df9cd",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "CROSSED",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "CROSSED"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "685cd35a-12fb-4cca-8adf-87213cb040e2",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "APPROACHING",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "APPROACHING"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "8260a270-69f1-416e-800a-e2c83d655658",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "SAFE",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "SAFE"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "01f69891-05c2-4192-b907-6977213fa824",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "UNKNOWN",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "UNKNOWN"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "5d389a8f-77c9-44a4-bea7-a6ed53efc5ed",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "ALREADY_REGISTERED",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "ALREADY_REGISTERED"
+      }
+     ]
+    },
+    "options": {
+     "fallbackOutput": "extra",
+     "renameFallbackOutput": true,
+     "fallbackOutputKey": "UNKNOWN"
+    }
+   }
+  },
+  {
+   "id": "72da6c0b-b896-46f9-b1f0-c91af4743147",
+   "name": "Flagged States",
+   "type": "n8n-nodes-base.merge",
+   "typeVersion": 3,
+   "position": [
+    1240,
+    300
+   ],
+   "parameters": {
+    "mode": "append",
+    "numberInputs": 2,
+    "options": {}
+   }
+  },
+  {
+   "id": "a612270e-accf-4849-bb11-600ac20c67b4",
+   "name": "AI Accountant Brief",
+   "type": "@n8n/n8n-nodes-langchain.agent",
+   "typeVersion": 3.1,
+   "position": [
+    1480,
+    300
+   ],
+   "parameters": {
+    "promptType": "define",
+    "text": "={{ '<context>You write a short accountant brief about one state flagged by a sales-tax nexus watcher. The status and every number were decided by deterministic code from that state rule config - you did NOT decide them, must never change or restate them differently, and must never give tax advice or say whether the business must register.</context>' + '<task>Return ONLY one JSON object, no markdown, no fences, no commentary, with flat keys: state_id, accountant_brief.</task>' + '<input>State id: ' + $json.state_id + ' | State: ' + $json.state + ' | Status: ' + $json.status + ' | Sales: $' + $json.sales + ' (' + $json.sales_pct + '% of $' + $json.sales_threshold + ' threshold) | Transactions: ' + $json.transactions + ' (' + $json.transactions_pct + '% of ' + $json.transaction_threshold + ') | Rule: ' + $json.operator + ' comparator ' + $json.comparator + ' | Headroom: $' + $json.headroom_to_sales_threshold + ' | Overage: $' + $json.overage_over_sales_threshold + ' | Transactions needed: ' + $json.transactions_needed + ' | Months to threshold: ' + $json.months_to_sales_threshold + ' | Note: ' + $json.note + ' | Config note: ' + $json.config_note + '</input>' + '<rules>state_id must be exactly the state id given. accountant_brief: under 70 words, written for the business owner to forward to their accountant. Say what the deterministic check found, then a short checklist draft: gather per-state sales records for the measurement period, confirm what sales count toward the threshold, ask about registration timing. Never give tax advice, never state a filing deadline, never invent a number or a law. If the config note says DEMO, say the config is a demo, not real state law. End the brief with exactly: Confirm with your accountant before registering or filing.</rules>' }}",
+    "options": {
+     "systemMessage": "You write one short accountant brief per flagged state. Deterministic code decided the status and numbers; you never give tax advice. Return ONLY the JSON object - no markdown, no fences, no extra commentary."
+    }
+   }
+  },
+  {
+   "id": "d8ac011d-e49c-401b-84bc-4bdf2cf8f36b",
+   "name": "Parse Accountant Brief",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1720,
+    300
+   ],
+   "parameters": {
+    "jsCode": "// AI Agent output {output: '<json>'} per flagged state - recover the\n// accountant brief and re-attach it to the checked state (matched by\n// state_id, falling back to the flagged-item order). Every number and the\n// status always come from Check Nexus Thresholds, never the AI. Every\n// brief ends with a confirm-with-your-accountant line, enforced here.\nconst checked = $('Check Nexus Thresholds').all().map(function(i) { return i.json; });\nlet flagged = [];\ntry { flagged = $('Flagged States').all().map(function(i) { return i.json; }); } catch (e) { flagged = []; }\nfunction textOf(raw) {\n  if (typeof raw === 'string') return raw.trim();\n  if (raw && typeof raw === 'object') return (raw.output || raw.text || raw.message || '').toString().trim();\n  return '';\n}\nlet raw = textOf($json.output);\nraw = raw.replace(/```json/gi, '').replace(/```/g, '').trim();\nlet parsed = null;\ntry { parsed = JSON.parse(raw); } catch (e) {\n  const m = raw.match(/\\{[\\s\\S]*\\}/);\n  if (m) { try { parsed = JSON.parse(m[0]); } catch (e2) { parsed = null; } }\n}\nconst id = parsed && parsed.state_id ? parsed.state_id.toString().trim() : null;\nlet base = id ? checked.find(function(t) { return t.state_id === id; }) : null;\nif (!base && typeof $itemIndex === 'number' && flagged[$itemIndex]) {\n  const fid = flagged[$itemIndex].state_id;\n  base = checked.find(function(t) { return t.state_id === fid; }) || flagged[$itemIndex];\n}\nif (!base) throw new Error('Accountant brief parse failed: AI output did not name a checked state: ' + raw.slice(0, 200));\nlet brief = parsed && parsed.accountant_brief ? parsed.accountant_brief.toString().trim() : '';\nconst fallback = base.state + ': ' + base.status + '. ' + (base.note || 'Flagged for accountant review.')\n  + ' Checklist draft: gather the per-state sales records for the measurement period, confirm what sales count toward the threshold, and ask your accountant about registration timing.'\n  + ' Confirm with your accountant before registering or filing.';\nif (brief && !/confirm with your accountant/i.test(brief)) {\n  brief = brief.replace(/\\.?\\s*$/, '.') + ' Confirm with your accountant before registering or filing.';\n}\nreturn {json: Object.assign({}, base, {accountant_brief: brief || fallback})};\n",
+    "mode": "runOnceForEachItem"
+   }
+  },
+  {
+   "id": "b747ccc1-a435-4b47-852e-44f15a2c1b4e",
+   "name": "Merge Results",
+   "type": "n8n-nodes-base.merge",
+   "typeVersion": 3,
+   "position": [
+    1960,
+    560
+   ],
+   "parameters": {
+    "mode": "append",
+    "numberInputs": 4,
+    "options": {}
+   }
+  },
+  {
+   "id": "111c1c64-8cd1-42d1-9399-ad71766a8a4b",
+   "name": "Rank & Summarise",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2200,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const meta = $('Validate Batch').first().json;\n// Merge Results appends flagged (with AI accountant briefs), SAFE,\n// UNKNOWN and ALREADY_REGISTERED branches. Dedupe by state_id, rank\n// CROSSED > APPROACHING > UNKNOWN > SAFE (sales % descending inside a\n// status), ALREADY_REGISTERED separate and unranked at the end.\nconst seen = {};\nconst states = [];\n$input.all().forEach(function(i) {\n  const t = i.json;\n  if (t && t.state_id && !seen[t.state_id]) { seen[t.state_id] = true; states.push(t); }\n});\nif (!states.length) throw new Error('Rank failed: no states reached the report');\nconst order = {CROSSED: 0, APPROACHING: 1, UNKNOWN: 2, SAFE: 3, ALREADY_REGISTERED: 4};\nstates.sort(function(a, b) {\n  const byStatus = order[a.status] - order[b.status];\n  if (byStatus !== 0) return byStatus;\n  const ap = a.sales_pct === null ? -1 : a.sales_pct;\n  const bp = b.sales_pct === null ? -1 : b.sales_pct;\n  if (bp !== ap) return bp - ap;\n  return a.state_id.localeCompare(b.state_id);\n});\nlet rank = 0;\nstates.forEach(function(t) { t.rank = t.status === 'ALREADY_REGISTERED' ? null : ++rank; });\nfunction count(status) { return states.filter(function(t) { return t.status === status; }).length; }\nreturn [{json: {\n  period_label: meta.period_label,\n  source: meta.source,\n  states: states,\n  ranking: states.map(function(t) { return t.state_id; }),\n  counts: {\n    crossed: count('CROSSED'),\n    approaching: count('APPROACHING'),\n    unknown: count('UNKNOWN'),\n    safe: count('SAFE'),\n    already_registered: count('ALREADY_REGISTERED')\n  },\n  alert_list: states.filter(function(t) { return t.status === 'CROSSED' || t.status === 'APPROACHING'; })\n    .map(function(t) { return t.state_id + ' ' + t.state + ' (' + t.status + ')'; }),\n  review_list: states.filter(function(t) { return t.status === 'UNKNOWN'; })\n    .map(function(t) { return t.state_id + ' ' + t.state; }),\n  already_registered_list: states.filter(function(t) { return t.status === 'ALREADY_REGISTERED'; })\n    .map(function(t) { return t.state_id + ' ' + t.state; })\n}}];\n"
+   }
+  },
+  {
+   "id": "0482d078-f6d5-4958-8e8a-0f847d02af6b",
+   "name": "Build Nexus Report",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2440,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const d = $json;\nfunction esc(v) {\n  return (v === null || v === undefined ? '-' : v.toString())\n    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n}\nfunction money(v) { return v === null || v === undefined ? '-' : '$' + v.toLocaleString('en-US'); }\nconst rows = d.states.map(function(t) {\n  const brief = t.accountant_brief ? '<br><em>' + esc(t.accountant_brief) + '</em>' : (t.note ? '<br><em>' + esc(t.note) + '</em>' : '');\n  const rule = t.operator + ' ' + t.comparator + ' ' + money(t.sales_threshold)\n    + (t.transaction_threshold !== null ? ' / ' + t.transaction_threshold + ' transactions' : '');\n  const gap = t.status === 'CROSSED' && t.overage_over_sales_threshold > 0\n    ? money(t.overage_over_sales_threshold) + ' over'\n    : (t.headroom_to_sales_threshold !== null ? money(t.headroom_to_sales_threshold) + ' headroom' : '-')\n      + (t.transactions_needed ? ', ' + t.transactions_needed + ' more transactions' : '')\n      + (t.months_to_sales_threshold !== null ? ', ~' + t.months_to_sales_threshold + ' months' : '');\n  return '<tr><td>' + (t.rank === null ? '-' : t.rank) + '</td><td>' + esc(t.state) + '</td><td>' + money(t.sales) + '</td><td>' + (t.sales_pct === null ? '-' : t.sales_pct + '%') + '</td><td>' + (t.transactions === null ? '-' : t.transactions) + '</td><td>' + esc(rule) + '</td><td>' + t.status + '</td><td>' + gap + brief + (t.config_note ? '<br><small>' + esc(t.config_note) + '</small>' : '') + '</td></tr>';\n}).join('');\nconst html = '<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>Sales Tax Nexus Watch - ' + esc(d.period_label) + '</title></head><body>'\n  + '<h1>Sales Tax Nexus Watch</h1>'\n  + '<p>' + esc(d.period_label) + ' | CROSSED: ' + d.counts.crossed + ' | APPROACHING: ' + d.counts.approaching + ' | UNKNOWN: ' + d.counts.unknown + ' | SAFE: ' + d.counts.safe + ' | ALREADY_REGISTERED: ' + d.counts.already_registered + '</p>'\n  + '<p><strong>Alerts for the accountant: ' + (d.alert_list.length ? esc(d.alert_list.join(', ')) : 'none') + '.</strong> UNKNOWN states are excluded from the alert counts and listed for review: ' + (d.review_list.length ? esc(d.review_list.join(', ')) : 'none') + '. Already registered (no alert): ' + (d.already_registered_list.length ? esc(d.already_registered_list.join(', ')) : 'none') + '.</p>'\n  + '<table border=\"1\" cellpadding=\"6\"><tr><th>Rank</th><th>State</th><th>Sales</th><th>Sales %</th><th>Transactions</th><th>Rule (config)</th><th>Status</th><th>Headroom / overage / accountant brief</th></tr>' + rows + '</table>'\n  + '<p><small>Deterministic code decides: each state rule arrives as config because thresholds vary by state and by what sales count - there is no universal threshold. OR = either leg met, AND = both legs met, sales-only = sales leg; a leg is met per the config comparator (&gt; or &gt;=). APPROACHING = a relevant leg at 80% or more without crossing (AND: one leg met, or both legs at 80% or more). Missing data = UNKNOWN, never guessed. Demo-labelled configs are not real state law. AI only writes the accountant brief for CROSSED/APPROACHING states; it never decides nexus, never changes a number and never gives tax advice. This report is not tax advice - confirm with your accountant before registering or filing. Nothing is registered, filed or paid automatically.</small></p>'\n  + '</body></html>';\nreturn [{json: Object.assign({}, d, {report_html: html})}];\n"
+   }
+  },
+  {
+   "id": "37176cb8-3364-4327-b437-0240048b740a",
+   "name": "Respond — Nexus Report",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    2680,
+    560
+   ],
+   "parameters": {
+    "respondWith": "text",
+    "responseBody": "={{ JSON.stringify($json) }}",
+    "options": {
+     "responseHeaders": {
+      "entries": [
+       {
+        "name": "Content-Type",
+        "value": "application/json; charset=utf-8"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "cf2353b9-4865-470c-9b8f-e798f18c2e57",
+   "name": "Log Run Summary",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2920,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const d = $json;\nreturn [{json: {\n  logged: true,\n  period_label: d.period_label,\n  source: d.source,\n  counts: d.counts,\n  alert_list: d.alert_list,\n  review_list: d.review_list,\n  already_registered_list: d.already_registered_list,\n  summary: 'Nexus watch ' + d.period_label + ': ' + d.counts.crossed + ' CROSSED, ' + d.counts.approaching + ' APPROACHING, ' + d.counts.unknown + ' UNKNOWN, ' + d.counts.safe + ' SAFE, ' + d.counts.already_registered + ' ALREADY_REGISTERED.'\n}}];\n"
+   }
+  },
+  {
+   "id": "8ae603f3-eff2-4830-adf1-d02f52f22d78",
+   "name": "Groq Chat Model",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+   "typeVersion": 1,
+   "position": [
+    1480,
+    60
+   ],
+   "parameters": {
+    "model": "openai/gpt-oss-120b",
+    "options": {
+     "temperature": 0.3,
+     "maxTokensToSample": 8000
+    }
+   },
+   "credentials": {
+    "groqApi": {
+     "id": "7JX1ltl0qs1xrSEY",
+     "name": "Groq account"
+    }
+   }
+  }
+ ],
+ "pinData": {},
+ "settings": {
+  "executionOrder": "v1"
+ }
+}
